@@ -257,7 +257,7 @@ export default createRule<Options, MessageId>({
         return null;
       }
 
-      const propertyName = getPropertyName(node.key);
+      const propertyName = getPropertyName(node.key, node.computed);
       if (!propertyName) {
         return null;
       }
@@ -289,7 +289,7 @@ export default createRule<Options, MessageId>({
         if (parent.type === AST_NODE_TYPES.Property) {
           steps.unshift({
             name: nullThrows(
-              getPropertyName(parent.key),
+              getPropertyName(parent.key, parent.computed),
               NullThrowsReasons.MissingToken('property name', 'property'),
             ),
             type: 'property',
@@ -373,10 +373,13 @@ export default createRule<Options, MessageId>({
 
     function getPropertyName(
       key: TSESTree.Expression | TSESTree.PrivateIdentifier,
+      computed = false,
     ): string | null {
       switch (key.type) {
         case AST_NODE_TYPES.Identifier:
-          return key.name;
+          // A computed identifier key is a dynamic expression, not the literal
+          // property name it happens to spell.
+          return computed ? null : key.name;
         case AST_NODE_TYPES.Literal:
           return String(key.value);
         case AST_NODE_TYPES.TemplateLiteral:
@@ -481,7 +484,7 @@ export default createRule<Options, MessageId>({
           expression.properties.some(
             prop =>
               prop.type === AST_NODE_TYPES.Property &&
-              getPropertyName(prop.key) === step.name &&
+              getPropertyName(prop.key, prop.computed) === step.name &&
               hasConditionalAlongPath(
                 prop.value as TSESTree.Expression,
                 steps,
@@ -522,7 +525,7 @@ export default createRule<Options, MessageId>({
           expression.properties.some(
             prop =>
               prop.type === AST_NODE_TYPES.Property &&
-              getPropertyName(prop.key) === step.name &&
+              getPropertyName(prop.key, prop.computed) === step.name &&
               (stepIndex === steps.length - 1 ||
                 hasPropertyAlongPath(
                   prop.value as TSESTree.Expression,

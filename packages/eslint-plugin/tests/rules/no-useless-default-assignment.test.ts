@@ -147,6 +147,15 @@ const obj = { ab: 1 };
 const { ['a' + 'b']: x = 1 } = obj;
     `,
     `
+function getValue(
+  obj: { key: string; other?: string },
+  key: 'key' | 'other',
+): string {
+  const { [key]: value = 'default' } = obj;
+  return value;
+}
+    `,
+    `
 for ([[a = 1]] of []) {
 }
     `,
