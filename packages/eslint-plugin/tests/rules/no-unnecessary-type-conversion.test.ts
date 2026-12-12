@@ -25,6 +25,9 @@ str += '';
     '~~-1.1;',
     '~~(1.5 + 2.3);',
     '~~(1 / 3);',
+    // ~~ truncates to a signed 32-bit integer, so these values change
+    '~~2147483648;',
+    '~~0xffffffff;',
     'Boolean(0);',
     '!!0;',
     'BigInt(3);',

@@ -372,10 +372,13 @@ export default createRule<Options, MessageIds>({
 
         if (
           tsutils.unionConstituents(type).every(t => {
-            return (
-              isTypeFlagSet(t, ts.TypeFlags.NumberLiteral) &&
-              Number.isInteger((t as ts.NumberLiteralType).value)
-            );
+            if (!isTypeFlagSet(t, ts.TypeFlags.NumberLiteral)) {
+              return false;
+            }
+            // ~~ truncates to a signed 32-bit integer, so it only preserves
+            // the value when it already fits in that range.
+            const value = (t as ts.NumberLiteralType).value;
+            return Number.isInteger(value) && (value | 0) === value;
           })
         ) {
           const wrappingFixerParams = {
