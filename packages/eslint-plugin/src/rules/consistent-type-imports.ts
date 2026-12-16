@@ -859,7 +859,17 @@ export default createRule<Options, MessageIds>({
         context.sourceCode.getFirstToken(node, isImportKeyword),
         NullThrowsReasons.MissingToken('import', node.type),
       );
-      yield fixer.insertTextAfter(importToken, ' type');
+      if (node.phase === 'defer') {
+        // import defer * as foo from 'foo'
+        //        ^^^^^ replace: `defer` must directly follow `import`
+        const deferToken = nullThrows(
+          context.sourceCode.getTokenAfter(importToken),
+          NullThrowsReasons.MissingToken('defer', node.type),
+        );
+        yield fixer.replaceText(deferToken, 'type');
+      } else {
+        yield fixer.insertTextAfter(importToken, ' type');
+      }
 
       if (isDefaultImport) {
         // Has default import

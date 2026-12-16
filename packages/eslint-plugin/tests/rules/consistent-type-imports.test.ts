@@ -612,6 +612,25 @@ export class Foo<A> implements A.Bar {
           `,
         },
         {
+          code: `
+import defer * as A from 'foo';
+let foo: A.Foo;
+          `,
+          errors: [
+            {
+              column: 1,
+              endColumn: 32,
+              endLine: 2,
+              line: 2,
+              messageId: 'typeOverValue',
+            },
+          ],
+          output: `
+import type * as A from 'foo';
+let foo: A.Foo;
+          `,
+        },
+        {
           // default and named
           code: `
 import A, { B } from 'foo';
