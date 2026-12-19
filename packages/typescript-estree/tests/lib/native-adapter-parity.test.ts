@@ -232,6 +232,27 @@ describe('native adapter parity', () => {
     expect(native).toEqual(classic);
   });
 
+  it('answers a parentless type node from typeToTypeNode', () => {
+    const { classic, native } = onBothBackends(
+      'export const value: Promise<string> = Promise.resolve("");',
+      ({ ast, checker, tsNode }) => {
+        const declaration = (
+          (ast.body[0] as TSESTree.ExportNamedDeclaration)
+            .declaration as TSESTree.VariableDeclaration
+        ).declarations[0];
+        const typeNode = checker.typeToTypeNode(
+          checker.getTypeAtLocation(tsNode(declaration.id)),
+          undefined,
+          undefined,
+        );
+        return typeNode && ts.SyntaxKind[typeNode.kind];
+      },
+    );
+
+    expect(native).toBe('TypeReference');
+    expect(native).toEqual(classic);
+  });
+
   it('answers program diagnostics and files', () => {
     const { classic, native } = onBothBackends(
       "import { dependency } from './dependency';\nconst value: string = dependency;",

@@ -250,10 +250,12 @@ const NATIVE_ONLY_KEYS = new Set([
   'sourceFile',
 ]);
 
-function isHeritageTypeReference(node: NativeNode) {
+function isHeritageTypeReference(node: NativeNode | undefined) {
   return (
-    node.kind === NativeSyntaxKind.TypeReference &&
-    node.parent.kind === NativeSyntaxKind.HeritageClause
+    node?.kind === NativeSyntaxKind.TypeReference &&
+    // The native AST types a parent as required, but typeToTypeNode can return parentless nodes.
+    (node.parent as NativeNode | undefined)?.kind ===
+      NativeSyntaxKind.HeritageClause
   );
 }
 
@@ -263,7 +265,10 @@ function isHeritageQualifiedName(node: NativeNode) {
     return false;
   }
   let typeName = node;
-  while (typeName.parent.kind === NativeSyntaxKind.QualifiedName) {
+  while (
+    (typeName.parent as NativeNode | undefined)?.kind ===
+    NativeSyntaxKind.QualifiedName
+  ) {
     typeName = typeName.parent;
   }
   return isHeritageTypeReference(typeName.parent);
